@@ -1,9 +1,10 @@
 import logging
 
 from src.database import engine
-from src.domain.engine import compute
+from src.domain.engine import open_order
 from src.domain.inputs import Payload
 from src.encoding import canonical
+from src.repositories.orders import create_order
 from src.repositories.runs import claim_next, finish
 
 
@@ -16,7 +17,14 @@ def execute_next() -> bool:
         return False
     run_id, claim, actor, payload = claimed
     try:
-        evidence = compute(Payload.model_validate(payload), engine)
+        opened = open_order(Payload.model_validate(payload), engine)
+        order = create_order(run_id, actor, opened)
+        evidence = {
+            "order_id": order["id"],
+            "first_book": order["first_book"],
+            "second_book": order["second_book"],
+            "current_read": order["current_read"],
+        }
         canonical(evidence)
     except Exception:
         logger.exception("Domain calculation failed for run %s", run_id)

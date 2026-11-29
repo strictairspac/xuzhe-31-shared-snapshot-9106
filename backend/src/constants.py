@@ -14,10 +14,23 @@ class Status(StrEnum):
     FAILED = "failed"
 
 
+class OrderStatus(StrEnum):
+    OPEN = "open"
+    PUBLISHED = "published"
+
+
+class Book(StrEnum):
+    FIRST = "first"
+    SECOND = "second"
+
+
 class Action(StrEnum):
     NEW_INPUT = "input.created"
     QUEUE = "run.queued"
     COMPLETE = "run.finished"
+    ORDER_OPEN = "order.opened"
+    ORDER_CONFIRM = "order.confirmed"
+    ORDER_PUBLISH = "order.published"
 
 
 WRITERS = frozenset({Role.ADMIN, Role.OPERATOR})

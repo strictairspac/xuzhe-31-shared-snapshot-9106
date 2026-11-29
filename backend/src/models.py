@@ -40,6 +40,27 @@ results = Table(
     Column("checksum", String(64), nullable=False),
     Column("evidence", JSON, nullable=False),
 )
+orders = Table(
+    "joint_orders", metadata,
+    Column("id", String(36), primary_key=True),
+    Column("run_id", String(36), ForeignKey("runs.id"), nullable=False, unique=True),
+    Column("actor", String(160), ForeignKey("users.email"), nullable=False),
+    Column("status", String(16), nullable=False),
+    Column("first_book", JSON, nullable=False),
+    Column("second_book", JSON, nullable=False),
+    Column("current_read", JSON, nullable=False),
+    Column("result", JSON),
+    Column("created_at_ms", BigInteger, nullable=False),
+    Column("published_at_ms", BigInteger),
+    Index("orders_created", "created_at_ms"),
+)
+confirmations = Table(
+    "joint_confirmations", metadata,
+    Column("order_id", String(36), ForeignKey("joint_orders.id"), primary_key=True),
+    Column("book", String(8), primary_key=True),
+    Column("actor", String(160), ForeignKey("users.email"), nullable=False),
+    Column("confirmed_at_ms", BigInteger, nullable=False),
+)
 audits = Table(
     "audit_events", metadata,
     Column("id", String(36), primary_key=True),
